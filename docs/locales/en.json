@@ -115,6 +115,7 @@
  "speed.slow": "Slow",
  "speed.normal": "Normal",
  "speed.fast": "Fast",
+ "set.drawn": "Highlight the card just drawn",
  "set.sound": "Sounds",
  "games.solo": "1 player",
  "sol.stock": "Stock: turn over new cards",

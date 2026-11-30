@@ -6,6 +6,7 @@ import { dialog } from './ui.js';
 import { record, settings } from './store.js';
 import { sfx } from './sfx.js';
 import { createLog } from './log.js';
+import { handHTML, freshTracker } from './hand.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms * settings.speed));
 const SUITS = ['spades', 'hearts', 'clubs', 'diamonds'];
@@ -20,6 +21,7 @@ export function startMachiavelli(root, def, opts, onExit, resume) {
   // `ready` says that this person has taken the device (their cards stay face down until then).
   const humans = Math.min(Math.max(opts.humans | 0, 1), opts.players), isHuman = i => i < humans;
   let me = 0, ready = humans === 1;
+  const drawn = freshTracker();                           // the cards each person has just drawn
   const names = () => Array.from({ length: opts.players }, (_, i) => (humans > 1
     ? (i < humans ? t('pass.player', { n: i + 1 }) : t('play.bot', { n: i - humans + 1 }))
     : i === 0 ? t('play.you') : t('play.bot', { n: i })));
@@ -65,7 +67,9 @@ export function startMachiavelli(root, def, opts, onExit, resume) {
       `<button type="button" class="plus" data-group="${i}" aria-label="${t('mach.add')}" title="${t('mach.add')}"${myTurn && sel.size ? '' : ' disabled'}>+</button></div>`).join('');
 
     const order = c => (bySuit ? SUITS.indexOf(c.s) * 20 + c.r : c.r * 10 + SUITS.indexOf(c.s));
-    const hand = secret ? own.hand.map(() => cardHTML(null)).join('') : own.hand.slice().sort((a, b) => order(a) - order(b)).map(btn).join('');
+    const got = secret ? new Set() : drawn.mark(me, own.hand);
+    const hand = secret ? own.hand.map(() => cardHTML(null)) : own.hand.slice().sort((a, b) => order(a) - order(b))
+      .map(c => got.has(c.id) ? btn(c).replace('class="card ', 'class="card drawn ') : btn(c));
 
     const status = msg ? msg() : !myTurn ? (g.phase === 'play' ? t('play.turnOf', { name: N[g.current] }) : '') : t('mach.turn');
     const b = (act, key, on, extra = '') => `<button type="button" class="btn ${extra}" data-do="${act}"${on ? '' : ' disabled'}>${t(key)}</button>`;
@@ -77,7 +81,7 @@ export function startMachiavelli(root, def, opts, onExit, resume) {
       b('end', 'mach.end', myTurn && v.canEnd, hint && hint.end ? 'primary hinted' : 'primary') + b('reset', 'mach.undo', myTurn && v.dirty) +
       `<span class="grow"></span>` + b('sort', 'rum.sort', true) +
       `<button type="button" class="icon hint" data-do="hint" title="${t('nav.hint')}" aria-label="${t('nav.hint')}"${myTurn ? '' : ' disabled'}><svg><use href="#i-hint"/></svg></button>${log.button()}</div>` +
-      `<div class="me${myTurn ? ' active' : ''}"><div class="hand many${own.hand.length > 10 ? ' huge' : ''}">${hand}</div></div></div>`;
+      `<div class="me${myTurn ? ' active' : ''}">${handHTML(hand, root.clientWidth)}</div></div>`;
   }
 
   const WHY = { machFix: 'mach.fix', machPlayOne: 'mach.playOne', machReset: 'mach.reset' };
@@ -96,7 +100,7 @@ export function startMachiavelli(root, def, opts, onExit, resume) {
     const body = `<p>${t('end.cardsLeft')}</p><ul class="final">` + r.scores.map((sc, k) => `<li class="${(humans > 1 ? k === lead : k === 0) ? 'mine' : ''}"><span>${N[k]}</span><b>${sc}</b></li>`).join('') + '</ul>';
     const val = await dialog({ title, body, actions: [{ label: t('end.again'), val: 'again', primary: true }, { label: t('end.home'), val: 'home' }] });
     if (!alive) return;
-    if (val === 'again') { g = createGame(def, opts); sel.clear(); msg = null; log.clear(); me = 0; ready = humans === 1; run(); } else onExit();
+    if (val === 'again') { g = createGame(def, opts); sel.clear(); msg = null; log.clear(); drawn.reset(); me = 0; ready = humans === 1; run(); } else onExit();
   }
 
   // bot turns and end of game

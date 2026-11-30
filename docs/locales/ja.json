@@ -115,6 +115,7 @@
  "speed.slow": "ゆっくり",
  "speed.normal": "ふつう",
  "speed.fast": "はやい",
+ "set.drawn": "引いたばかりのカードを強調する",
  "set.sound": "サウンド",
  "games.solo": "1 人用",
  "sol.stock": "山札：新しいカードをめくる",

@@ -26,6 +26,7 @@ function applySettings() {
   root.dataset.theme = theme;
   root.dataset.cb = settings.cb ? '1' : '0';
   root.dataset.still = settings.still ? '1' : '0';
+  root.dataset.drawn = settings.drawn ? '1' : '0';
   // look of the Italian deck: the four suit symbols are swapped in place, so every card and icon follows
   const look = CARD_LOOKS.includes(settings.cards) ? settings.cards : 'modern';
   root.dataset.cards = look;
@@ -61,6 +62,7 @@ function openSettings() {
     `<label class="field"><span>${t('set.cards')}</span><select id="set-cards">${CARD_LOOKS.map(k => `<option value="${k}"${k === settings.cards ? ' selected' : ''}>${t('cards.' + k)}</option>`).join('')}</select></label>` +
     `<div class="looks" aria-hidden="true">${[[1, 'denari'], [5, 'coppe'], [8, 'bastoni'], [9, 'spade'], [10, 'denari']].map(([r, s]) => cardHTML({ id: `${r}-${s}`, r, s, deck: 'italian' })).join('')}</div>` +
     `<label class="field row"><span>${t('set.colorblind')}</span><input type="checkbox" id="set-cb"${settings.cb ? ' checked' : ''}></label>` +
+    `<label class="field row"><span>${t('set.drawn')}</span><input type="checkbox" id="set-drawn"${settings.drawn ? ' checked' : ''}></label>` +
     `<label class="field row"><span>${t('set.still')}</span><input type="checkbox" id="set-still"${settings.still ? ' checked' : ''}></label>` +
     `<label class="field row"><span>${t('set.sound')}</span><input type="checkbox" id="set-sound"${settings.sound ? ' checked' : ''}></label>`;
   dialog({
@@ -80,6 +82,7 @@ function openSettings() {
         if (e.target.id === 'set-cb') { settings.cb = e.target.checked; refresh(); }
         if (e.target.id === 'set-cards') { settings.cards = e.target.value; refresh(); }
         if (e.target.id === 'set-still') { settings.still = e.target.checked; refresh(); }
+        if (e.target.id === 'set-drawn') { settings.drawn = e.target.checked; refresh(); }
         if (e.target.id === 'set-sound') { settings.sound = e.target.checked; saveSettings(); }
       });
       d.addEventListener('click', e => {

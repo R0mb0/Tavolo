@@ -6,6 +6,7 @@ import { dialog } from './ui.js';
 import { record, settings } from './store.js';
 import { sfx } from './sfx.js';
 import { createLog } from './log.js';
+import { handHTML, freshTracker } from './hand.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms * settings.speed));
 const SUITS = ['spades', 'hearts', 'clubs', 'diamonds', 'joker'];
@@ -19,6 +20,7 @@ export function startRummy(root, def, opts, onExit, resume) {
   // `ready` says that this person has taken the device (their cards stay face down until then).
   const humans = Math.min(Math.max(opts.humans | 0, 1), opts.players), isHuman = i => i < humans;
   let me = 0, ready = humans === 1;
+  const drawn = freshTracker();                           // the cards each person has just drawn
 
   const names = () => Array.from({ length: opts.players }, (_, i) => (humans > 1
     ? (i < humans ? t('pass.player', { n: i + 1 }) : t('play.bot', { n: i - humans + 1 }))
@@ -62,10 +64,11 @@ export function startRummy(root, def, opts, onExit, resume) {
 
     const suitAt = c => (c.deck === 'french' ? SUITS.indexOf(c.s) : ['oros', 'copas', 'espadas', 'bastos'].indexOf(c.s));
     const order = c => (bySuit ? suitAt(c) * 20 + c.r : (c.r || 99) * 10 + suitAt(c));
-    const hand = secret ? own.hand.map(() => cardHTML(null)).join('') : own.hand.slice().sort((a, b) => order(a) - order(b)).map(c => cardHTML(c, {
+    const got = secret ? new Set() : drawn.mark(me, own.hand);
+    const hand = secret ? own.hand.map(() => cardHTML(null)) : own.hand.slice().sort((a, b) => order(a) - order(b)).map(c => cardHTML(c, {
       tag: 'button', label: label(c), disabled: !canPlay,
-      cls: (sel.has(c.id) ? 'sel ' : '') + (hint && hint.ids && hint.ids.includes(c.id) ? 'hinted' : '') + (H && v.matched.includes(c.id) ? ' inmeld' : '')
-    })).join('');
+      cls: (sel.has(c.id) ? 'sel ' : '') + (hint && hint.ids && hint.ids.includes(c.id) ? 'hinted' : '') + (H && v.matched.includes(c.id) ? ' inmeld' : '') + (got.has(c.id) ? ' drawn' : '')
+    }));
 
     const status = msg ? msg() : !myTurn ? (g.phase === 'play' ? t('play.turnOf', { name: N[g.current] }) : '') : v.step === 'draw' ? t('rum.draw') : t(H ? 'rum.playHand' : 'rum.play');
     const open = H ? (myTurn ? `<span class="badge strong">${t('rum.dead', { n: v.dead })}</span>` : '') : B ? potBadge(own) : own.opened ? `<span class="badge gold">✓ ${t('rum.opened')}</span>` : `<span class="badge strong">${t('rum.opening', { n: v.provSum, of: v.opening })}</span>`;
@@ -79,7 +82,7 @@ export function startRummy(root, def, opts, onExit, resume) {
         : b('meld', 'rum.meld', canPlay && sel.size >= 3, 'primary')) + b('discard', 'rum.discard', canPlay && sel.size === 1) +
       (v.hasProv && canPlay ? b('revert', 'rum.revert', true) : '') + (v.mustUse && canPlay ? b('putback', 'rum.putBack', true, hint && hint.putBack ? 'hinted' : '') : '') + b('sort', 'rum.sort', true) +
       `<button type="button" class="icon hint" data-do="hint" title="${t('nav.hint')}" aria-label="${t('nav.hint')}"${myTurn ? '' : ' disabled'}><svg><use href="#i-hint"/></svg></button>${log.button()}</div>` +
-      `<div class="me${myTurn ? ' active' : ''}"><div class="hand many${own.hand.length > 10 ? ' huge' : ''}">${hand}</div></div></div>`;
+      `<div class="me${myTurn ? ' active' : ''}">${handHTML(hand, root.clientWidth)}</div></div>`;
   }
 
   const WHY = { invalid: 'rum.invalid', keepOne: 'rum.keepOne', needOpen: 'rum.needOpen', openFirst: 'rum.openFirst', noDiscardPick: 'rum.noPick', sameCard: 'rum.sameCard', mustOpen: 'rum.mustOpen', wildClose: 'bur.wildClose', cantClose: 'rum.cantClose', needBurraco: 'bur.needBurraco', notYours: 'bur.notYours' };
@@ -113,7 +116,7 @@ export function startRummy(root, def, opts, onExit, resume) {
     const body = (B ? '' : `<p>${t('rum.lowWins')}</p>`) + '<ul class="final">' + r.scores.map((sc, k) => `<li class="${(humans > 1 ? k === lead : k === g.teamOf(0)) ? 'mine' : ''}"><span>${N[k]}</span><b>${sc}</b></li>`).join('') + '</ul>';
     const val = await dialog({ title, body, actions: [{ label: t('end.again'), val: 'again', primary: true }, { label: t('end.home'), val: 'home' }] });
     if (!alive) return;
-    if (val === 'again') { g = createGame(def, opts); sel.clear(); msg = null; log.clear(); seenRound = 0; me = 0; ready = humans === 1; run(); } else onExit();
+    if (val === 'again') { g = createGame(def, opts); sel.clear(); msg = null; log.clear(); seenRound = 0; drawn.reset(); me = 0; ready = humans === 1; run(); } else onExit();
   }
 
   // Drives everything that is not the human's own action: bot turns, end of round, end of game.
@@ -128,7 +131,7 @@ export function startRummy(root, def, opts, onExit, resume) {
         await showSummary();
         if (!alive || g !== game) break;
         if (g.phase === 'over') { busy = false; finish(); return; }
-        g.nextRound(); sel.clear(); msg = null;
+        g.nextRound(); sel.clear(); msg = null; drawn.reset();
         continue;
       }
       if (isHuman(g.current)) {
