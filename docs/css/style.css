@@ -95,6 +95,8 @@ a.tile:hover { transform: translateY(-3px); border-color: var(--accent); }
 .field { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1.1rem; }
 .field > span { font-weight: 600; }
 .field.row { flex-direction: row; align-items: center; justify-content: space-between; gap: 1rem; }
+.set-group { margin: 1.4rem 0 .2rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 1rem; }
+.set-group + small { display: block; margin-bottom: .9rem; color: var(--muted); }
 .field input[type=checkbox] { width: 1.5rem; height: 1.5rem; accent-color: var(--accent); flex: none; }
 select { padding: .6rem .7rem; border-radius: .6rem; border: 1px solid var(--line); background: var(--bg); min-height: 2.75rem; }
 .seg { display: flex; border: 1px solid var(--line); border-radius: .7rem; overflow: hidden; background: var(--bg); }

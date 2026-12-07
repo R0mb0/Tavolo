@@ -365,5 +365,11 @@
  "play.swapped": "{name}: Unter di briscola scambiato",
  "play.closedTalon": "{name}: mazzo chiuso",
  "play.talonClosed": "Mazzo chiuso: non si pesca più",
- "rum.playHand": "Seleziona una carta da scartare, oppure chiudi"
+ "rum.playHand": "Seleziona una carta da scartare, oppure chiudi",
+ "set.danish": "Regole del Danish",
+ "set.danishHint": "Valgono per le nuove partite di Danish.",
+ "set.danish.seven": "Il 7 inverte il giro e si gioca su qualsiasi carta",
+ "set.danish.triple": "Tre carte uguali di fila bruciano il mazzo (invece di quattro)",
+ "set.danish.single": "Una sola carta per turno",
+ "play.reverse": "{name}: il giro si inverte!"
 }

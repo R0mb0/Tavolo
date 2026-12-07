@@ -365,5 +365,11 @@
  "play.swapped": "{name} : Unter d’atout échangé",
  "play.closedTalon": "{name} : talon fermé",
  "play.talonClosed": "Talon fermé : on ne pioche plus",
- "rum.playHand": "Sélectionnez une carte à défausser, ou fermez"
+ "rum.playHand": "Sélectionnez une carte à défausser, ou fermez",
+ "set.danish": "Règles du Danish",
+ "set.danishHint": "Elles s’appliquent aux nouvelles parties de Danish.",
+ "set.danish.seven": "Le 7 inverse le sens du jeu et se joue sur n’importe quelle carte",
+ "set.danish.triple": "Trois cartes identiques d’affilée brûlent la pile (au lieu de quatre)",
+ "set.danish.single": "Une seule carte par tour",
+ "play.reverse": "{name} : le sens s’inverse !"
 }

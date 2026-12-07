@@ -365,5 +365,11 @@
  "play.swapped": "{name}: Unter de triunfo cambiado",
  "play.closedTalon": "{name}: mazo cerrado",
  "play.talonClosed": "Mazo cerrado: ya no se roba",
- "rum.playHand": "Selecciona una carta para descartar, o cierra"
+ "rum.playHand": "Selecciona una carta para descartar, o cierra",
+ "set.danish": "Reglas de Danish",
+ "set.danishHint": "Se aplican a las nuevas partidas de Danish.",
+ "set.danish.seven": "El 7 invierte el sentido del juego y se puede jugar sobre cualquier carta",
+ "set.danish.triple": "Tres cartas iguales seguidas queman el montón (en vez de cuatro)",
+ "set.danish.single": "Solo una carta por turno",
+ "play.reverse": "{name}: ¡cambia el sentido!"
 }

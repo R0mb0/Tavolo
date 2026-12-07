@@ -42,6 +42,7 @@ export function startTable(root, def, opts, onExit, resume) {
     if (e.type === 'capture') return t('play.captures', { name: N[e.p], n: e.n });
     if (e.type === 'steal') return t('play.steals', { name: N[e.p], target: teamNames()[e.target] });
     if (e.type === 'burn') return t('play.burn', { name: N[e.p] });
+    if (e.type === 'reverse') return t('play.reverse', { name: N[e.p] });
     if (e.type === 'pickup') return t('play.pickup', { name: N[e.p] });
     if (e.type === 'pass') return t('play.passes', { name: N[e.p] });
     if (e.type === 'bid') return t('play.bid', { name: N[e.p], rank: [1, 8, 9, 10].includes(e.rank) ? t('rank.' + e.rank) : e.rank });

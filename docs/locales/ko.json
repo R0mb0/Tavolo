@@ -365,5 +365,11 @@
  "play.swapped": "{name} 님이 트럼프 운터를 교환",
  "play.closedTalon": "{name} 님이 더미를 닫음",
  "play.talonClosed": "더미가 닫힘: 더 뽑지 않음",
- "rum.playHand": "버릴 카드를 선택하거나 끝내세요"
+ "rum.playHand": "버릴 카드를 선택하거나 끝내세요",
+ "set.danish": "대니시 규칙",
+ "set.danishHint": "새로 시작하는 대니시 게임에 적용됩니다.",
+ "set.danish.seven": "7은 어떤 카드 위에도 낼 수 있고 진행 방향을 바꿈",
+ "set.danish.triple": "같은 숫자 3장이 연속되면 더미를 태움(4장 대신)",
+ "set.danish.single": "한 턴에 카드 한 장만 내기",
+ "play.reverse": "{name}: 진행 방향이 바뀝니다!"
 }

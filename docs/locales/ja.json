@@ -365,5 +365,11 @@
  "play.swapped": "{name} が切り札のウンターを交換",
  "play.closedTalon": "{name} が山札を閉じた",
  "play.talonClosed": "山札は閉じられました：もう引けません",
- "rum.playHand": "捨てるカードを選ぶか、あがります"
+ "rum.playHand": "捨てるカードを選ぶか、あがります",
+ "set.danish": "ダニッシュのルール",
+ "set.danishHint": "新しく始めるダニッシュのゲームに適用されます。",
+ "set.danish.seven": "7はどのカードにも出せ、順番を逆回りにする",
+ "set.danish.triple": "同じ数が3枚続くと場札を流す（4枚ではなく）",
+ "set.danish.single": "1ターンに出せるのは1枚だけ",
+ "play.reverse": "{name}：順番が逆回りに！"
 }

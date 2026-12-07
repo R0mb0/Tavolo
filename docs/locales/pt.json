@@ -365,5 +365,11 @@
  "play.swapped": "{name} troca o Unter de trunfo",
  "play.closedTalon": "{name} fecha o baralho",
  "play.talonClosed": "Baralho fechado: já não se compra",
- "rum.playHand": "Selecione uma carta para descartar, ou feche"
+ "rum.playHand": "Selecione uma carta para descartar, ou feche",
+ "set.danish": "Regras do Danish",
+ "set.danishHint": "Aplicam-se aos novos jogos de Danish.",
+ "set.danish.seven": "O 7 inverte o sentido do jogo e pode ser jogado sobre qualquer carta",
+ "set.danish.triple": "Três cartas iguais seguidas queimam o monte (em vez de quatro)",
+ "set.danish.single": "Apenas uma carta por vez",
+ "play.reverse": "{name}: o sentido inverte-se!"
 }
