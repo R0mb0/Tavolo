@@ -6,6 +6,7 @@ import { dialog } from './ui.js';
 import { record, settings, calm } from './store.js';
 import { sfx } from './sfx.js';
 import { createLog } from './log.js';
+import { handHTML, freshTracker } from './hand.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms * settings.speed));
 const MOVING = '.center [data-id], .staged [data-id], .hand [data-id]';
@@ -20,6 +21,7 @@ export function startTable(root, def, opts, onExit, resume) {
   // `ready` says that this person has taken the device (their cards stay face down until then).
   const humans = Math.min(Math.max(opts.humans | 0, 1), opts.players), isHuman = i => i < humans;
   let me = 0, ready = humans === 1;
+  const drawn = freshTracker();                           // the cards each person has just drawn
 
   const names = () => Array.from({ length: opts.players }, (_, i) => (humans > 1
     ? (i < humans ? t('pass.player', { n: i + 1 }) : t('play.bot', { n: i - humans + 1 }))
@@ -40,6 +42,7 @@ export function startTable(root, def, opts, onExit, resume) {
     if (e.type === 'capture') return t('play.captures', { name: N[e.p], n: e.n });
     if (e.type === 'steal') return t('play.steals', { name: N[e.p], target: teamNames()[e.target] });
     if (e.type === 'burn') return t('play.burn', { name: N[e.p] });
+    if (e.type === 'reverse') return t('play.reverse', { name: N[e.p] });
     if (e.type === 'pickup') return t('play.pickup', { name: N[e.p] });
     if (e.type === 'pass') return t('play.passes', { name: N[e.p] });
     if (e.type === 'bid') return t('play.bid', { name: N[e.p], rank: [1, 8, 9, 10].includes(e.rank) ? t('rank.' + e.rank) : e.rank });
@@ -96,8 +99,10 @@ export function startTable(root, def, opts, onExit, resume) {
       '</div>';
 
     const mine = v.players[me];
-    const btn = (c, on) => cardHTML(c, { tag: 'button', label: label(c), disabled: !on, cls: (c.id === hintId ? 'hinted' : '') + (c.id === v.picked ? ' sel' : '') });
-    const hand = secret ? mine.hand.map(() => cardHTML(null)).join('') : mine.hand.map(c => btn(c, usable(c.id))).join('');
+    if (g.swap) drawn.reset();                         // Danish: cards exchanged before the first turn are not drawn
+    const got = secret ? new Set() : drawn.mark(me, mine.hand);
+    const btn = (c, on) => cardHTML(c, { tag: 'button', label: label(c), disabled: !on, cls: (c.id === hintId ? 'hinted' : '') + (c.id === v.picked ? ' sel' : '') + (got.has(c.id) ? ' drawn' : '') });
+    const hand = secret ? mine.hand.map(() => cardHTML(null)) : mine.hand.map(c => btn(c, usable(c.id)));
     const myTable = mine.up ? `<div class="tcards mine" title="${t('play.tableCards')}">` +
       mine.up.map(c => btn(c, (v.source === 'up' || v.swap) && usable(c.id))).join('') +
       Array.from({ length: mine.down }, (_, k) => cardHTML(null, {
@@ -127,13 +132,12 @@ export function startTable(root, def, opts, onExit, resume) {
     }
 
     const status = msg ? msg() : myTurn ? (humans > 1 ? t('play.turnOf', { name: N[me] }) : t(opts.coach ? 'learn.coach' : 'play.yourTurn')) : playing ? t('play.turnOf', { name: N[g.current] }) : '';
-    const size = mine.hand.length > 10 ? ' many huge' : mine.hand.length > 5 ? ' many' : '';
     root.innerHTML =
       `<div class="table"><div class="opps n${g.n - 1}">${opps}</div>` +
-      `<div class="felt">${side}<div class="mid"><div class="center">${center}</div>${staged}</div></div>` +
-      `<div class="status${myTurn ? ' mine' : ''}" role="status" aria-live="polite">${v.note && !msg ? `<span class="note">${t(v.note)}</span>` : ''}${actions ? (msg || myTurn ? `<span class="note">${status}</span>` : '') + actions : status}</div>` +
-      `<div class="me${myTurn ? ' active' : ''}" data-seat="${me}"><div class="me-info"><div class="badges">${humans > 1 ? `<span class="badge strong">${N[me]}</span>` : ''}${badges(mine)}</div>${top(mine)}${myTable}<div class="tools">${hintBtn}${lastBtn}${log.button()}</div></div>` +
-      `<div class="hand${size}">${hand}</div></div>${overlay}</div>`;
+      `<div class="felt fit">${side}<div class="mid"><div class="center">${center}</div>${staged}</div></div>` +
+      `<div class="status${myTurn ? ' mine' : ''}" role="status" aria-live="polite">${v.note && !msg ? `<span class="note">${t(v.note)}</span>` : ''}${actions ? (msg || (myTurn && !v.note) ? `<span class="note">${status}</span>` : '') + actions : status}</div>` +
+      `<div class="me${myTurn ? ' active' : ''}${mine.hand.length > 5 || mine.up ? ' vert' : ''}" data-seat="${me}"><div class="me-info"><div class="badges">${humans > 1 ? `<span class="badge strong">${N[me]}</span>` : ''}${badges(mine)}</div>${top(mine)}${myTable}<div class="tools">${hintBtn}${lastBtn}${log.button()}</div></div>` +
+      `${handHTML(hand, root.clientWidth)}</div>${overlay}</div>`;
     animate(prev);
   }
 
@@ -259,7 +263,7 @@ export function startTable(root, def, opts, onExit, resume) {
   function newGame() {
     const back = !!resume;
     g = createGame(def, opts, resume); resume = null;
-    msg = null; pick = null; chooser = null; freshSeat = null; flyTo = null; hintId = null;
+    msg = null; pick = null; chooser = null; freshSeat = null; flyTo = null; hintId = null; drawn.reset();
     if (back) { last = saved.last || null; seenRound = log.restored ? g.round || 0 : 0; }   // the log and the last trick come back with the game
     else { last = null; seenRound = 0; log.clear(); }
     me = 0; ready = humans === 1;
@@ -287,7 +291,7 @@ export function startTable(root, def, opts, onExit, resume) {
       }
       if ((g.phase === 'roundEnd' || g.phase === 'over') && g.summary && !g.summary.shown) { await showSummary(); continue; }
       if (g.phase === 'over') { finish(); return; }
-      if (g.phase === 'roundEnd') { g.nextRound(); msg = null; continue; }
+      if (g.phase === 'roundEnd') { g.nextRound(); msg = null; drawn.reset(); continue; }
       if (g.swap) {                          // Danish: exchange of cards before the first turn
         if (humans > 1 && (me !== g.current || !ready)) { await handOver(g.current); if (!alive || g !== mine) return; render(); }
         const mv = await humanMove();

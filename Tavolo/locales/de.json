@@ -115,6 +115,7 @@
  "speed.slow": "Langsam",
  "speed.normal": "Normal",
  "speed.fast": "Schnell",
+ "set.drawn": "Zuletzt gezogene Karte hervorheben",
  "set.sound": "Töne",
  "games.solo": "1 Spieler",
  "sol.stock": "Talon: neue Karten aufdecken",
@@ -364,5 +365,11 @@
  "play.swapped": "{name}: Trumpf-Unter getauscht",
  "play.closedTalon": "{name}: Talon zugedreht",
  "play.talonClosed": "Talon zugedreht: Es wird nicht mehr gezogen",
- "rum.playHand": "Wähle eine Karte zum Abwerfen oder schließe"
+ "rum.playHand": "Wähle eine Karte zum Abwerfen oder schließe",
+ "set.danish": "Danish-Regeln",
+ "set.danishHint": "Sie gelten für neue Danish-Partien.",
+ "set.danish.seven": "Die 7 kehrt die Spielrichtung um und darf auf alles gespielt werden",
+ "set.danish.triple": "Drei gleiche Karten in Folge verbrennen den Stapel (statt vier)",
+ "set.danish.single": "Nur eine Karte pro Zug",
+ "play.reverse": "{name}: Richtungswechsel!"
 }

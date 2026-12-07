@@ -4,7 +4,12 @@ import { buildDeck, shuffle } from '../cards.js';
 export function createSheddingGame(def, opts) {
   const n = opts.players, diff = opts.difficulty, rng = opts.rng || Math.random, R = def.rules;
   const val = r => (r === 1 ? 14 : r);                 // Ace is high
-  const wild = new Set(R.wild);                        // ranks playable on anything
+  // House rules chosen in the settings (kept with the game, so a resumed game keeps its own rules)
+  const reverse = !!opts.sevenReverse && R.seven != null;   // the 7 reverses the direction instead of asking for 7 or lower
+  const run = opts.burnRun || R.run || 4;                    // equal cards in a row that burn the pile
+  const single = !!opts.single;                              // one card per turn
+  const wild = new Set(reverse ? [...R.wild, R.seven] : R.wild);   // ranks playable on anything
+  let dir = 1;
   const deck = shuffle(buildDeck(def.deck), rng);
   let pile = [], act = null;
   const P = Array.from({ length: n }, () => ({ hand: [], up: [], down: [] }));
@@ -45,12 +50,14 @@ export function createSheddingGame(def, opts) {
   }
 
   const top = () => pile[pile.length - 1];
-  const can = c => !pile.length || wild.has(c.r) || val(c.r) >= val(top().r);
+  // after a 7 (standard rule) the next card must be a 7 or lower
+  const low = () => !reverse && R.seven != null && top().r === R.seven;
+  const can = c => !pile.length || wild.has(c.r) || (low() ? val(c.r) <= val(R.seven) : val(c.r) >= val(top().r));
   // Cards are played from the hand first, then the face-up table cards, then the face-down ones (blind).
   const zone = i => (P[i].hand.length ? 'hand' : P[i].up.length ? 'up' : 'down');
   const burns = () => {
     const t = top();
-    return !!t && (t.r === R.burn || (pile.length >= 4 && pile.slice(-4).every(c => c.r === t.r)));
+    return !!t && (t.r === R.burn || (pile.length >= run && pile.slice(-run).every(c => c.r === t.r)));
   };
 
   g.legal = (i = g.current) => {
@@ -62,7 +69,7 @@ export function createSheddingGame(def, opts) {
   /** Several cards of the same value can be played together: one option per possible count. */
   g.options = (id, i = g.current) => {
     const z = zone(i);
-    if (z === 'down' || g.swap) return [];
+    if (z === 'down' || g.swap || single) return [];
     const c = P[i][z].find(x => x.id === id), rest = P[i][z].filter(x => x.r === c.r && x !== c);
     if (!rest.length) return [];
     return [0, ...rest.map((_, k) => k + 1)].map(k => { const cards = [c, ...rest.slice(0, k)]; return { ids: cards.map(x => x.id), cards }; });
@@ -83,7 +90,8 @@ export function createSheddingGame(def, opts) {
       p[z] = p[z].filter(c => !ids.includes(c.id));
       act = 'placed';
     }
-    g.lastEvent = act === 'pickup' ? { type: 'pickup', p: i } : burns() ? { type: 'burn', p: i } : null;
+    const turned = act === 'placed' && reverse && top().r === R.seven && n > 2;
+    g.lastEvent = act === 'pickup' ? { type: 'pickup', p: i } : burns() ? { type: 'burn', p: i } : turned ? { type: 'reverse', p: i } : null;
   };
 
   g.flyTarget = () => (act === 'pickup' ? g.current : null);
@@ -94,10 +102,11 @@ export function createSheddingGame(def, opts) {
     g.pending = false; g.lastEvent = null;
     if (act === 'pickup') { p.hand.push(...pile); pile = []; }
     else if (burns()) { pile = []; again = true; }
+    else if (reverse && pile.length && top().r === R.seven) dir = -dir;   // one turn of direction per play, however many 7s
     while (p.hand.length < R.stack && deck.length) p.hand.push(deck.pop());
     sortHand(p);
     if (!p.hand.length && !p.up.length && !p.down.length) { g.winner = i; g.phase = 'over'; return; }
-    if (!again) g.current = (i + 1) % n;
+    if (!again) g.current = (i + dir + n) % n;
   };
 
   g.view = () => ({

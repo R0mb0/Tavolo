@@ -115,6 +115,7 @@
  "speed.slow": "Slow",
  "speed.normal": "Normal",
  "speed.fast": "Fast",
+ "set.drawn": "Highlight the card just drawn",
  "set.sound": "Sounds",
  "games.solo": "1 player",
  "sol.stock": "Stock: turn over new cards",
@@ -364,5 +365,11 @@
  "play.swapped": "{name}: trump Unter exchanged",
  "play.closedTalon": "{name}: talon closed",
  "play.talonClosed": "Talon closed: no more drawing",
- "rum.playHand": "Select a card to discard, or close"
+ "rum.playHand": "Select a card to discard, or close",
+ "set.danish": "Danish rules",
+ "set.danishHint": "They apply to new Danish games.",
+ "set.danish.seven": "The 7 reverses the direction of play and can be played on anything",
+ "set.danish.triple": "Three equal cards in a row burn the pile (instead of four)",
+ "set.danish.single": "Only one card per turn",
+ "play.reverse": "{name}: direction reversed!"
 }

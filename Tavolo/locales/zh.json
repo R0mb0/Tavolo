@@ -115,6 +115,7 @@
  "speed.slow": "慢",
  "speed.normal": "正常",
  "speed.fast": "快",
+ "set.drawn": "突出显示刚摸到的牌",
  "set.sound": "音效",
  "games.solo": "单人",
  "sol.stock": "牌堆：翻开新牌",
@@ -364,5 +365,11 @@
  "play.swapped": "{name} 换了王牌 Unter",
  "play.closedTalon": "{name} 关闭了牌堆",
  "play.talonClosed": "牌堆已关闭：不再摸牌",
- "rum.playHand": "选一张牌弃掉，或者收牌"
+ "rum.playHand": "选一张牌弃掉，或者收牌",
+ "set.danish": "Danish 规则",
+ "set.danishHint": "适用于新开始的 Danish 牌局。",
+ "set.danish.seven": "7 可以压在任何牌上，并反转出牌方向",
+ "set.danish.triple": "连续三张点数相同的牌烧掉牌堆（而不是四张）",
+ "set.danish.single": "每回合只能出一张牌",
+ "play.reverse": "{name}：出牌方向反转！"
 }

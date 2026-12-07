@@ -95,6 +95,8 @@ a.tile:hover { transform: translateY(-3px); border-color: var(--accent); }
 .field { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1.1rem; }
 .field > span { font-weight: 600; }
 .field.row { flex-direction: row; align-items: center; justify-content: space-between; gap: 1rem; }
+.set-group { margin: 1.4rem 0 .2rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 1rem; }
+.set-group + small { display: block; margin-bottom: .9rem; color: var(--muted); }
 .field input[type=checkbox] { width: 1.5rem; height: 1.5rem; accent-color: var(--accent); flex: none; }
 select { padding: .6rem .7rem; border-radius: .6rem; border: 1px solid var(--line); background: var(--bg); min-height: 2.75rem; }
 .seg { display: flex; border: 1px solid var(--line); border-radius: .7rem; overflow: hidden; background: var(--bg); }
@@ -241,19 +243,30 @@ body[data-screen="play"] { height: 100dvh; overflow: hidden; }
 .me { display: flex; align-items: flex-end; justify-content: center; gap: .8rem; padding: .5rem; border-radius: 1rem; border: 2px solid transparent; }
 .me.active { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, transparent); }
 .me-info { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; min-width: 0; flex: none; }
-.hand { display: flex; justify-content: center; gap: clamp(.4rem, 2vw, .8rem); --cw: clamp(4rem, 21vw, 6.4rem); }
+.hand {
+  /* sized by its real width (container units): cards grow up to --cmax, shrink down to --cmin, then overlap */
+  container-type: inline-size; flex: 1 1 auto; min-width: 0; align-self: stretch;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .35rem;
+  --gap: clamp(.3rem, 1.6vw, .7rem); --cmin: 3rem; --cmax: 4.6rem; --hmax: 100vh;
+}
+.hand.n3 { --cmax: min(6.4rem, 22vw); }
+.hand.n5 { --cmax: min(5.4rem, 19vw); }
+.hrow {
+  display: flex; justify-content: center; align-items: flex-end; max-width: 100%;
+  --cw: clamp(var(--cmin), calc((100cqw - (var(--per) - 1) * var(--gap)) / var(--per)), min(var(--cmax), var(--hmax)));
+}
+.hrow > .card + .card { margin-left: clamp(calc(var(--cw) * -.62), calc((100cqw - var(--per) * var(--cw)) / max(1, var(--per) - 1)), var(--gap)); }
+.hrow > .card:hover, .hrow > .card.sel, .hrow > .card:focus-visible { z-index: 1; }
 
 .chooser { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgb(0 0 0 / .45); border-radius: 1rem; z-index: 5; }
 .chooser-box { display: flex; flex-direction: column; gap: .6rem; padding: 1rem; border-radius: 1rem; background: var(--surface); border: 1px solid var(--line); max-height: 100%; overflow: auto; width: min(24rem, 100%); }
 .opt { display: flex; align-items: center; justify-content: center; gap: .4rem; flex-wrap: wrap; padding: .6rem; min-height: 3rem; border-radius: .8rem; border: 2px solid var(--line); background: var(--bg); font-weight: 600; --cw: 3.6rem; }
 .opt:hover, .opt:focus-visible { border-color: var(--accent); }
 
-.hand.many { flex-wrap: wrap; gap: .3rem; --cw: clamp(2.6rem, 15.5vw, 4.6rem); max-width: calc(5 * var(--cw) + 1.3rem); }
-.me:has(.hand.many), .me:has(.tcards) { flex-direction: column; align-items: center; gap: .4rem; }
-.me:has(.hand.many) .me-info, .me:has(.tcards) .me-info { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; }
+.me.vert { flex-direction: column; align-items: center; gap: .4rem; }
+.me.vert .me-info { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; }
+.me .hand { align-self: stretch; }
 .table { overflow-x: clip; }
-@media (min-width: 48rem) { .hand.many { max-width: none; flex-wrap: nowrap; } }
-.hand.huge { --cw: clamp(2.1rem, 11.5vw, 3.6rem); max-width: calc(7 * var(--cw) + 1.9rem); }
 .tcards { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; --cw: clamp(1.1rem, 4.6vw, 1.7rem); }
 .downs { display: inline-flex; align-items: center; gap: .2rem; font-size: .8rem; font-weight: 700; }
 .opp { overflow: hidden; }
@@ -381,7 +394,7 @@ body[data-screen="play"] { height: 100dvh; overflow: hidden; }
 .rules .btn { margin-top: .6rem; }
 
 @media (max-height: 34rem) {
-  .hand { --cw: clamp(3rem, 13vh, 4.5rem); }
+  .hand { --hmax: clamp(3rem, 13vh, 4.5rem); --cmin: min(3rem, 13vh); }
   .felt { --cw: clamp(2.4rem, 11vh, 3.6rem); }
   .me { padding: .2rem; }
 }
@@ -473,3 +486,30 @@ body[data-screen="play"] { height: 100dvh; overflow: hidden; }
 
 /* v1.8: Chinchón — cards that already belong to a combination */
 .hand .card.inmeld { box-shadow: 0 0 0 .14em var(--accent), 0 1px 2px rgb(0 0 0 / .25); }
+
+@media (max-height: 44rem) { .tcards.mine { --cw: clamp(1.8rem, 8vw, 2.6rem); gap: .2rem; } .me.vert .tools .icon { width: 2.3rem; height: 2.3rem; } .hand { --hmax: clamp(3rem, 11vh, 4.6rem); --cmin: 2.7rem; } .hand.nx { gap: .2rem; } }
+/* v1.10: the table felt fits its cards to the height it is given, so the pile is never cut */
+.felt.fit { container-type: size; }
+.felt.fit > * { --cw: clamp(1.4rem, min(13.5vw, calc((100cqh - .3rem) / 1.62)), 5.2rem); }
+@media (max-height: 44rem) { .felt.fit { padding: .4rem .7rem; } }
+
+/* v1.10: the card just drawn (setting "Highlight the card just drawn") */
+:root[data-drawn="1"] .hand .card.drawn { box-shadow: 0 0 0 .16em var(--drawn), 0 .3em .8em color-mix(in srgb, var(--drawn) 45%, transparent); }
+:root[data-drawn="1"] .hand .card.drawn::before {
+  content: ""; position: absolute; z-index: 2; top: -.32em; right: -.32em; width: .9em; height: .9em; border-radius: 50%;
+  background: var(--drawn); border: .14em solid var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / .35);
+}
+:root { --drawn: #2f8be0; }
+:root[data-cb="1"] { --drawn: #0072b2; }
+.badges:empty { display: none; }
+
+/* short and wide screens (a phone held sideways): the player's area side by side, the opponents on one line */
+@media (max-height: 34rem) and (min-width: 40rem) {
+  .me.vert { flex-direction: row; align-items: flex-end; }
+  .me.vert .me-info { flex-direction: column; align-items: flex-start; flex: none; }
+  .opp-main { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: .6rem; }
+  .tcards.mine { --cw: 1.9rem; }
+  .opp .tcards { --cw: 1.2rem; }
+  .opp { padding: .3rem .6rem; }
+  .status { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem .9rem; min-height: 0; }
+}

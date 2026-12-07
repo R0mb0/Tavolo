@@ -26,6 +26,7 @@ function applySettings() {
   root.dataset.theme = theme;
   root.dataset.cb = settings.cb ? '1' : '0';
   root.dataset.still = settings.still ? '1' : '0';
+  root.dataset.drawn = settings.drawn ? '1' : '0';
   // look of the Italian deck: the four suit symbols are swapped in place, so every card and icon follows
   const look = CARD_LOOKS.includes(settings.cards) ? settings.cards : 'modern';
   root.dataset.cards = look;
@@ -61,8 +62,11 @@ function openSettings() {
     `<label class="field"><span>${t('set.cards')}</span><select id="set-cards">${CARD_LOOKS.map(k => `<option value="${k}"${k === settings.cards ? ' selected' : ''}>${t('cards.' + k)}</option>`).join('')}</select></label>` +
     `<div class="looks" aria-hidden="true">${[[1, 'denari'], [5, 'coppe'], [8, 'bastoni'], [9, 'spade'], [10, 'denari']].map(([r, s]) => cardHTML({ id: `${r}-${s}`, r, s, deck: 'italian' })).join('')}</div>` +
     `<label class="field row"><span>${t('set.colorblind')}</span><input type="checkbox" id="set-cb"${settings.cb ? ' checked' : ''}></label>` +
+    `<label class="field row"><span>${t('set.drawn')}</span><input type="checkbox" id="set-drawn"${settings.drawn ? ' checked' : ''}></label>` +
     `<label class="field row"><span>${t('set.still')}</span><input type="checkbox" id="set-still"${settings.still ? ' checked' : ''}></label>` +
-    `<label class="field row"><span>${t('set.sound')}</span><input type="checkbox" id="set-sound"${settings.sound ? ' checked' : ''}></label>`;
+    `<label class="field row"><span>${t('set.sound')}</span><input type="checkbox" id="set-sound"${settings.sound ? ' checked' : ''}></label>` +
+    `<h3 class="set-group">${t('set.danish')}</h3><small>${t('set.danishHint')}</small>` +
+    ['seven', 'triple', 'single'].map(k => `<label class="field row"><span>${t('set.danish.' + k)}</span><input type="checkbox" data-danish="${k}"${(settings.danish || {})[k] ? ' checked' : ''}></label>`).join('');
   dialog({
     title: t('nav.settings'), body: body(), actions: [{ label: t('set.close'), val: 1, primary: true }],
     onReady(d) {
@@ -80,7 +84,9 @@ function openSettings() {
         if (e.target.id === 'set-cb') { settings.cb = e.target.checked; refresh(); }
         if (e.target.id === 'set-cards') { settings.cards = e.target.value; refresh(); }
         if (e.target.id === 'set-still') { settings.still = e.target.checked; refresh(); }
+        if (e.target.id === 'set-drawn') { settings.drawn = e.target.checked; refresh(); }
         if (e.target.id === 'set-sound') { settings.sound = e.target.checked; saveSettings(); }
+        if (e.target.dataset.danish) { settings.danish = { ...settings.danish, [e.target.dataset.danish]: e.target.checked }; saveSettings(); if (!active) render(); }
       });
       d.addEventListener('click', e => {
         const b = e.target.closest('button[data-theme],button[data-zoom],button[data-speed]');
@@ -131,6 +137,12 @@ function screenDeck(id) {
     '</div></section>';
 }
 
+// Danish house rules, from the settings: they apply to the games started afterwards
+const danishRules = () => {
+  const d = settings.danish || {};
+  return { sevenReverse: !!d.seven, burnRun: d.triple ? 3 : 4, single: !!d.single };
+};
+
 function optsFor(def) {
   const o = settings.last[def.id] || {};
   const players = def.players.options.includes(o.players) ? o.players : def.players.default;
@@ -138,7 +150,8 @@ function optsFor(def) {
     players,
     difficulty: def.difficulty.includes(o.difficulty) ? o.difficulty : 'medium',
     wins: def.matchWins ? (def.matchWins.includes(o.wins) ? o.wins : def.matchWins[0]) : 1,
-    humans: def.passPlay ? Math.min(Math.max(o.humans | 0, 1), players) : 1   // people on this device: the others are bots
+    humans: def.passPlay ? Math.min(Math.max(o.humans | 0, 1), players) : 1,   // people on this device: the others are bots
+    ...(def.id === 'danish' ? danishRules() : {})
   };
 }
 
